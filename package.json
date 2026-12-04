@@ -11,7 +11,8 @@
   ],
   "license": "MIT",
   "platforms": [
-    "macOS"
+    "macOS",
+    "Windows"
   ],
   "commands": [
     {
@@ -82,7 +83,7 @@
   "preferences": [
     {
       "name": "playSound",
-      "description": "Play the camera shutter sound when capturing a screen region.",
+      "description": "Play the camera shutter sound when capturing a screen region (macOS only).",
       "type": "checkbox",
       "required": false,
       "label": "Play sounds",

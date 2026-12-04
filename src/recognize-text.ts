@@ -1,5 +1,5 @@
 import { closeMainWindow, getPreferenceValues } from "@raycast/api";
-import { recognizeText } from "./ocr/macos";
+import { recognizeText } from "./ocr/recognize";
 import { handleRecognitionOutcome } from "./ocr/result";
 
 export default async function command() {

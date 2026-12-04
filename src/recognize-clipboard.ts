@@ -1,5 +1,5 @@
 import { closeMainWindow, getPreferenceValues } from "@raycast/api";
-import { recognizeClipboard } from "./ocr/macos";
+import { recognizeClipboard } from "./ocr/recognize";
 import { handleRecognitionOutcome } from "./ocr/result";
 
 export default async function command() {
