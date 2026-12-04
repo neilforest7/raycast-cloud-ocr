@@ -29,7 +29,7 @@ Run **Configure OCR Service**. Picking a service fills in its Base URL and model
 
 For OpenAI-compatible services, more OCR models are loaded from the provider's `/models` endpoint. **Custom…** in the model list takes any name. Each service keeps its own URL, keys and model. Keys stay in Raycast's local encrypted storage; ⌘⇧E shows or hides them, ⌃X clears them.
 
-Screen capture requires the Screen Recording permission for Raycast (System Settings → Privacy & Security → Screen Recording).
+On macOS, screen capture requires the Screen Recording permission for Raycast (System Settings → Privacy & Security → Screen Recording). On Windows, Recognize Text freezes every display and shows a crosshair overlay: drag to select, Esc or right-click to cancel.
 
 ## Privacy
 
@@ -37,7 +37,7 @@ Captured images are sent to the configured API provider for recognition. Tempora
 
 ## Development
 
-Building the Swift helper requires Xcode.
+The macOS helper (`swift/`) is built with Xcode, the Windows helper (`rust/`) with Rust and the `x86_64-pc-windows-msvc` target. `npm run dev` builds only the current platform's helper. A release build (`npm run build` / `npm run publish`) builds both, so it must run on macOS with Xcode, Rust and [`cargo-xwin`](https://github.com/rust-cross/cargo-xwin) installed (`rustup target add x86_64-pc-windows-msvc`, `cargo install cargo-xwin`).
 
 ```sh
 npm install

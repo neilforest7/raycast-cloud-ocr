@@ -6,7 +6,6 @@ import {
   showToast,
   Toast,
 } from "@raycast/api";
-import * as swiftBridge from "swift:../../swift";
 import { hideToast, showRecognizingToast } from "../utils";
 import { recognizeImageFile } from "./cloud";
 import { ActiveService, loadActiveService } from "./settings";
@@ -15,16 +14,9 @@ import {
   parseClipboardChangeCount,
   parseRestoreResult,
   parseSnapshotId,
-} from "./swift-result";
+} from "./helper-result";
+import { native } from "./native";
 import { RecognitionOutcome } from "./types";
-
-const {
-  captureImage: captureImageSwift,
-  clipboardChangeCount: clipboardChangeCountSwift,
-  clipboardImage: clipboardImageSwift,
-  restoreClipboard: restoreClipboardSwift,
-  snapshotClipboard: snapshotClipboardSwift,
-} = swiftBridge;
 
 const PASTE_SETTLE_MS = 400;
 
@@ -69,7 +61,7 @@ export const recognizeText = (
 ): Promise<RecognitionOutcome> => {
   const preference = getPreferenceValues<Preferences>();
   return recognizeCaptured(() =>
-    captureImageSwift(
+    native.captureImage(
       isFullScreen,
       preference.keepImage,
       Boolean(preference.playSound),
@@ -78,7 +70,7 @@ export const recognizeText = (
 };
 
 export const recognizeClipboard = (): Promise<RecognitionOutcome> =>
-  recognizeCaptured(() => clipboardImageSwift());
+  recognizeCaptured(() => native.clipboardImage());
 
 // Pastes text into the frontmost app, then puts the original clipboard back.
 // Nothing is pasted if the clipboard cannot be snapshotted, so the original
@@ -90,7 +82,7 @@ export const pasteTextAndRestoreClipboard = async (text: string) => {
 
   let snapshotId: string;
   try {
-    snapshotId = parseSnapshotId(await snapshotClipboardSwift());
+    snapshotId = parseSnapshotId(await native.snapshotClipboard());
   } catch (error) {
     throw new Error(`Could not save the clipboard: ${describe(error)}`);
   }
@@ -102,17 +94,17 @@ export const pasteTextAndRestoreClipboard = async (text: string) => {
     pasteError = error;
   }
 
-  // Record the pasteboard version our paste produced before waiting.
+  // Record the clipboard version our paste produced before waiting.
   let expectedChangeCount: number | undefined;
   try {
     expectedChangeCount = parseClipboardChangeCount(
-      await clipboardChangeCountSwift(),
+      await native.clipboardChangeCount(),
     );
   } catch {
     expectedChangeCount = undefined;
   }
 
-  // Give the target app time to read the pasteboard before it is restored.
+  // Give the target app time to read the clipboard before it is restored.
   if (!pasteError) {
     await new Promise((resolve) => setTimeout(resolve, PASTE_SETTLE_MS));
   }
@@ -120,7 +112,7 @@ export const pasteTextAndRestoreClipboard = async (text: string) => {
   // Restore even when pasting failed; this also deletes the snapshot file.
   try {
     parseRestoreResult(
-      await restoreClipboardSwift(snapshotId, expectedChangeCount ?? -1),
+      await native.restoreClipboard(snapshotId, expectedChangeCount ?? -1),
     );
   } catch (error) {
     throw new Error(

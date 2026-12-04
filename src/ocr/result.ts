@@ -1,6 +1,6 @@
 import { Clipboard } from "@raycast/api";
 import { showFailureToast, showSuccessToast } from "../utils";
-import { pasteTextAndRestoreClipboard } from "./macos";
+import { pasteTextAndRestoreClipboard } from "./recognize";
 import { RecognitionOutcome } from "./types";
 
 export async function handleRecognitionOutcome(

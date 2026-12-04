@@ -1,5 +1,6 @@
-// Swift returns a JSON envelope so recognized content can never be mistaken for a
-// status. Keep these shapes in sync with swift/Sources/CloudOCR/CloudOCR.swift.
+// The native helpers return a JSON envelope so recognized content can never be
+// mistaken for a status. Keep these shapes in sync with
+// swift/Sources/CloudOCR/CloudOCR.swift and rust/src/main.rs.
 type Payload = Record<string, unknown>;
 
 class ProtocolError extends Error {}
@@ -7,16 +8,16 @@ class ProtocolError extends Error {}
 function decode(raw: string | null | undefined): Payload {
   const text = (raw ?? "").trim();
   if (!text) {
-    throw new ProtocolError("The Swift helper returned an empty response.");
+    throw new ProtocolError("The native helper returned an empty response.");
   }
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
-    throw new ProtocolError("The Swift helper returned an invalid response.");
+    throw new ProtocolError("The native helper returned an invalid response.");
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new ProtocolError("The Swift helper returned an invalid response.");
+    throw new ProtocolError("The native helper returned an invalid response.");
   }
   return value as Payload;
 }
@@ -52,7 +53,7 @@ export function parseCapturedImage(
       message:
         error instanceof Error
           ? error.message
-          : "The Swift helper returned an invalid response.",
+          : "The native helper returned an invalid response.",
     };
   }
 
@@ -72,7 +73,7 @@ export function parseCapturedImage(
   }
   return {
     status: "error",
-    message: "The Swift helper returned an invalid result.",
+    message: "The native helper returned an invalid result.",
   };
 }
 
@@ -88,7 +89,7 @@ export function parseSnapshotId(raw: string | null | undefined): string {
   }
   throw new Error(
     errorMessage(payload) ??
-      "The Swift helper returned an invalid clipboard snapshot.",
+      "The native helper returned an invalid clipboard snapshot.",
   );
 }
 
@@ -102,7 +103,7 @@ export function parseRestoreResult(
   }
   throw new Error(
     errorMessage(payload) ??
-      "The Swift helper returned an invalid restore result.",
+      "The native helper returned an invalid restore result.",
   );
 }
 
